@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Rose Day</title>
+
+<style>
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at top, #0b0f0c, #020403 70%);
+}
+
+.scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    perspective: 1000px;
+}
+
+/* -------- ROSE IMAGE -------- */
+.rose {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    height: 78vh;
+    max-width: 90vw;
+    object-fit: contain;
+    filter: drop-shadow(0 40px 90px rgba(0,0,0,0.9));
+    transform-style: preserve-3d;
+    animation: breathe 8s ease-in-out infinite;
+}
+
+@keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+}
+
+/* -------- LIGHT SHIMMER -------- */
+.light {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        120deg,
+        transparent 30%,
+        rgba(255,255,255,0.15) 50%,
+        transparent 70%
+    );
+    mix-blend-mode: screen;
+    animation: sweep 6s infinite;
+    pointer-events: none;
+}
+
+@keyframes sweep {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+/* -------- TEXT -------- */
+.text {
+    position: absolute;
+    bottom: 70px;
+    width: 100%;
+    text-align: center;
+    font-family: "Georgia", serif;
+    text-shadow: 0 0 25px rgba(255, 80, 120, 0.7);
+}
+
+.text h1 {
+    font-size: 3rem;
+    letter-spacing: 4px;
+    color: #f8b3c0;
+    margin: 0;
+    opacity: 0;
+    animation: fadeIn 2.5s ease forwards;
+    animation-delay: 1.2s;
+}
+
+#quote {
+    font-size: 1.5rem;
+    margin-top: 18px;
+    letter-spacing: 2px;
+    color: #ffd6de;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 2.5s ease, transform 2.5s ease;
+}
+
+#quote.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+/* -------- CANVAS -------- */
+canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔊 BACKGROUND MUSIC (looping) -->
+<audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<div class="scene" id="scene">
+
+    <img src="rose.jpg" class="rose" id="rose">
+    <div class="light"></div>
+
+    <div class="text">
+        <h1>Happy Rose Day</h1>
+        <div id="quote"></div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+</div>
+
+<script>
+/* ---------- AUTOPLAY MUSIC (browser-safe) ---------- */
+const music = document.getElementById("bgMusic");
+music.volume = 0.6;
+
+document.addEventListener("click", () => {
+    if (music.paused) {
+        music.play();
+    }
+}, { once: true });
+
+/* ---------- PARALLAX ---------- */
+const scene = document.getElementById("scene");
+const rose = document.getElementById("rose");
+
+scene.addEventListener("mousemove", e => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 10;
+    const y = (e.clientY / window.innerHeight - 0.5) * -10;
+    rose.style.transform =
+        `scale(1.03) rotateX(${y}deg) rotateY(${x}deg)`;
+});
+
+/* ---------- WATER DROPLETS ---------- */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+const drops = [];
+
+function createDrop() {
+    drops.push({
+        x: Math.random() * canvas.width,
+        y: -20,
+        r: Math.random() * 3 + 2,
+        vy: Math.random() * 1.2 + 0.8,
+        a: Math.random() * 0.5 + 0.4
+    });
+}
+
+function drawDrops() {
+    drops.forEach((d, i) => {
+        ctx.fillStyle = `rgba(210,235,255,${d.a})`;
+        ctx.beginPath();
+        ctx.ellipse(d.x, d.y, d.r, d.r * 1.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        d.y += d.vy;
+        if (d.y > canvas.height + 20) drops.splice(i, 1);
+    });
+}
+
+function animateDrops() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if (Math.random() < 0.25) createDrop();
+    drawDrops();
+    requestAnimationFrame(animateDrops);
+}
+animateDrops();
+
+/* ---------- ROMANTIC QUOTES ---------- */
+const quotes = [
+    "This rose carries everything I feel but cannot say.",
+    "Some people feel like home — you are mine.",
+    "Every petal reminds me how gently you exist in my life.",
+    "If moments had fragrance, ours would smell like roses.",
+    "Today is Rose Day, but you are my every day."
+];
+
+const quoteEl = document.getElementById("quote");
+let index = 0;
+
+function showQuote() {
+    quoteEl.classList.remove("show");
+
+    setTimeout(() => {
+        quoteEl.textContent = quotes[index];
+        quoteEl.classList.add("show");
+        index = (index + 1) % quotes.length;
+    }, 1200);
+}
+
+showQuote();
+setInterval(showQuote, 8500);
+</script>
+
+</body>
+</html>
